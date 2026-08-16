@@ -23,12 +23,12 @@ import androidx.navigation3.runtime.NavKey
 import com.machiav3lli.fdroid.R
 import com.machiav3lli.fdroid.data.content.Preferences
 import com.machiav3lli.fdroid.ui.compose.icons.Phosphor
-import com.machiav3lli.fdroid.ui.compose.icons.phosphor.CircleWavyWarning
-import com.machiav3lli.fdroid.ui.compose.icons.phosphor.Compass
+import com.machiav3lli.fdroid.ui.compose.icons.phosphor.CheckCircle
+import com.machiav3lli.fdroid.ui.compose.icons.phosphor.CirclesFour
 import com.machiav3lli.fdroid.ui.compose.icons.phosphor.DotsThreeOutline
 import com.machiav3lli.fdroid.ui.compose.icons.phosphor.Graph
-import com.machiav3lli.fdroid.ui.compose.icons.phosphor.House
 import com.machiav3lli.fdroid.ui.compose.icons.phosphor.MagnifyingGlass
+import com.machiav3lli.fdroid.ui.compose.icons.phosphor.Storefront
 import com.machiav3lli.fdroid.ui.compose.icons.phosphor.SlidersHorizontal
 import com.machiav3lli.fdroid.ui.compose.icons.phosphor.UserGear
 import com.machiav3lli.fdroid.ui.pages.ExplorePage
@@ -48,17 +48,17 @@ sealed class NavItem(
     val content: @Composable () -> Unit,
 ) {
     data object Explore :
-        NavItem(R.string.explore, Phosphor.Compass, "main_explore", {
+        NavItem(R.string.explore, Phosphor.CirclesFour, "main_explore", {
             ExplorePage()
         })
 
     data object Latest :
-        NavItem(R.string.latest, Phosphor.CircleWavyWarning, "main_latest", {
+        NavItem(R.string.latest, Phosphor.Storefront, "main_latest", {
             LatestPage()
         })
 
     data object Installed :
-        NavItem(R.string.installed, Phosphor.House, "main_installed", {
+        NavItem(R.string.installed, Phosphor.CheckCircle, "main_installed", {
             InstalledPage()
         })
 
