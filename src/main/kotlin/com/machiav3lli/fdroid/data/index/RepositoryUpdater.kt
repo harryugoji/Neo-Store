@@ -118,6 +118,11 @@ object RepositoryUpdater : KoinComponent {
         repository: Repository, unstable: Boolean,
         callback: (Stage, Long, Long?) -> Unit,
     ): Boolean {
+        // Cube AppHub fork: the store source is a REST backend, not a signed
+        // F-Droid index — sync it through AppHubSync instead of the jar pipeline.
+        if (repository.isCubeAppHub) {
+            return AppHubSync.sync(repository, unstable, callback)
+        }
         return update(
             context = context,
             repository = repository,

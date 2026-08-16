@@ -91,6 +91,10 @@ open class Release(
         get() = "$packageName&$repositoryId#$versionCode%$signature§$platforms.$hash"
 
     fun getDownloadUrl(repository: Repository): String {
+        // AppHub download paths are multi-segment ("apps/<slug>/download"); join
+        // them raw so the slashes aren't percent-encoded by appendPath.
+        if (repository.isCubeAppHub)
+            return "${repository.downloadAddress.trimEnd('/')}/${release.trimStart('/')}"
         return repository.downloadAddress.toUri().buildUpon().appendPath(release).build().toString()
     }
 

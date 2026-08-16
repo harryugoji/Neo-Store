@@ -30,11 +30,14 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.machiav3lli.fdroid"
+        // Cube AppHub — forked from Neo Store. Code package (namespace) stays
+        // com.machiav3lli.fdroid so the upstream sources are untouched; only the
+        // installed applicationId + user-facing name are rebranded.
+        applicationId = "org.cube.apphub"
         minSdk = 24
         targetSdk = 36
         versionCode = 1209
-        versionName = "1.2.6"
+        versionName = "1.0.0-cube"
     }
 
     compileOptions {
@@ -52,18 +55,18 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
             applicationIdSuffix = ".debug"
-            resValue("string", "application_name", "Neo Store - Debug")
+            resValue("string", "application_name", "DappStore - Debug")
         }
         register("neo") {
             isMinifyEnabled = false
             isShrinkResources = false
             applicationIdSuffix = ".neo"
-            resValue("string", "application_name", "Neo Store - Neo")
+            resValue("string", "application_name", "DappStore - Neo")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            resValue("string", "application_name", "Neo Store")
+            resValue("string", "application_name", "DappStore")
         }
         all {
             isCrunchPngs = false
@@ -127,7 +130,7 @@ android {
         variant.outputs.forEach { output ->
             if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
                 output.outputFileName.set(
-                    "Neo_Store_${output.versionName.get()}_${variant.buildType}.apk"
+                    "DappStore_${output.versionName.get()}_${variant.buildType}.apk"
                 )
             }
         }
