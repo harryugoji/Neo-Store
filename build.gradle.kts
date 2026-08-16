@@ -55,18 +55,18 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
             applicationIdSuffix = ".debug"
-            resValue("string", "application_name", "Cube AppHub - Debug")
+            resValue("string", "application_name", "DappStore - Debug")
         }
         register("neo") {
             isMinifyEnabled = false
             isShrinkResources = false
             applicationIdSuffix = ".neo"
-            resValue("string", "application_name", "Cube AppHub - Neo")
+            resValue("string", "application_name", "DappStore - Neo")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            resValue("string", "application_name", "Cube AppHub")
+            resValue("string", "application_name", "DappStore")
         }
         all {
             isCrunchPngs = false
@@ -130,7 +130,7 @@ android {
         variant.outputs.forEach { output ->
             if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
                 output.outputFileName.set(
-                    "Neo_Store_${output.versionName.get()}_${variant.buildType}.apk"
+                    "DappStore_${output.versionName.get()}_${variant.buildType}.apk"
                 )
             }
         }
