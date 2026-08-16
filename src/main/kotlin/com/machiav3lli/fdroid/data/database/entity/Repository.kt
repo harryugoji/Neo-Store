@@ -133,6 +133,11 @@ data class Repository(
         else mirrors.filter { address.contains(".onion/") || !it.contains(".onion/") }
             .toTypedArray()
 
+    /** True when this is the Cube AppHub REST source (drives the custom sync +
+     *  download-URL + Cubemail-bearer paths instead of the F-Droid pipeline). */
+    val isCubeAppHub: Boolean
+        get() = com.machiav3lli.fdroid.data.CubeConfig.isAppHubAddress(address)
+
     fun toJSON() = Json.encodeToString(this)
 
     companion object {
@@ -241,6 +246,22 @@ data class Repository(
             fingerprint, "", "", "", "",
             0L, 0L, authentication, webBaseUrl,
             mirrorRotation = mirrorRotation, trusted = trusted,
+        )
+
+        // Cube AppHub — the single, default-enabled store source for this fork.
+        // Address ends in "/apphub" so Repository.isCubeAppHub picks it up and
+        // routes sync/download through the REST + Cubemail paths. No signing
+        // fingerprint (the REST backend isn't a signed F-Droid index).
+        private val CUBE_APPHUB = defaultRepository(
+            com.machiav3lli.fdroid.data.CubeConfig.APPHUB_BASE,
+            "Cube AppHub",
+            "The official Cube / Egoras app store. Sign in with your Cubemail " +
+                    "account to install apps built for the onchain world.",
+            21,
+            true,
+            "", "",
+            "https://api.gocube.org/apphub/",
+            mirrorRotation = false, trusted = true,
         )
 
         private val F_DROID = defaultRepository(
@@ -1086,36 +1107,11 @@ data class Repository(
             ""
         )
 
+        // Cube AppHub fork: seed ONLY the Cube store. The upstream F-Droid repo
+        // definitions above are kept (referenced by the migration delta lists
+        // below) but are no longer seeded on a fresh install.
         val defaultRepositories = listOf(
-            F_DROID, IZZY,
-            GUARDIAN, ONIONSHARE_NIGHTLY, MICRO_G,
-            CROMITE, IRONFOX, BRAVE, THUNDERBIRD,
-            NEWPIPE, BITWARDEN, GITJOURNAL,
-            CALYX_OS, CALYX_OS_TEST, IODE, AXPOS,
-            KDE_RELEASE, KDE_NIGHTLY, NETSYMS,
-            FUTO, KVAESITSO, C_GEO, C_GEO_NIGHTLY, COLLABORA,
-            PIXELFED, VIDELIBRI, GADGETBRIDGE, BREEZY,
-            THREEMA, SESSION, MOLLY, BRIAR,
-            FEDILAB, NETHUNTER, INSPORATION,
-            SIMPLEX_CHAT, TWIN_HELIX,
-            PI2P, OFFICIAL_I2P,
-            F_DROID_CLASSIC,
-            ETOPA, METATRANS_APPS,
-            LTTRS, KAFFEEMITKOFFEIN,
-            SAUNAREPO, PATCHED,
-            CRYPTOMATOR,
-            RWTH, TAGESSCHAU, WOZ, PETER_CXY,
-            LAGRANGE, ROHIT, NAILYK, LUBL,
-            SILKEVICIOUS, OBERNBERGER, NUCLEUS,
-            XARANTOLUS, OBFUSK, MAXXIS,
-            MONERUJO,
-            SPIRIT_CROC, SPIRIT_CROC_TEST,
-            KUSCHKU,
-            STACK_WALLET,
-            GROBOX, ZIMBELSTERN,
-            LIBRECHURCH, JUWELERKASSA,
-            HUIZENGEK,
-            F5A, FURY
+            CUBE_APPHUB,
         )
 
         val addedReposV9 = listOf(

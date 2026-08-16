@@ -146,7 +146,15 @@ object Downloader {
                     if (!lastModified.isNullOrEmpty()) {
                         append(HttpHeaders.IfModifiedSince, lastModified)
                     }
-                    append(HttpHeaders.Authorization, authentication)
+                    // Cube AppHub: gated /download endpoint takes the live Cubemail
+                    // bearer token (kept fresh in-session), not a stored repo cred.
+                    val effectiveAuth = authentication.ifBlank {
+                        if (url.contains("/apphub/"))
+                            com.machiav3lli.fdroid.data.network.CubemailSession.bearerHeader()
+                        else ""
+                    }
+                    if (effectiveAuth.isNotEmpty())
+                        append(HttpHeaders.Authorization, effectiveAuth)
                     //append(HttpHeaders.AcceptEncoding, "gzip, deflate")
                     append(HttpHeaders.CacheControl, CacheControl.MaxAge(60).toString())
                 }
@@ -288,7 +296,13 @@ object Downloader {
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN)
             .setDestinationUri(target.toUri())
             .apply {
-                addRequestHeader(HttpHeaders.Authorization, task.authentication)
+                val effectiveAuth = task.authentication.ifBlank {
+                    if (task.url.contains("/apphub/"))
+                        com.machiav3lli.fdroid.data.network.CubemailSession.bearerHeader()
+                    else ""
+                }
+                if (effectiveAuth.isNotEmpty())
+                    addRequestHeader(HttpHeaders.Authorization, effectiveAuth)
                 addRequestHeader(HttpHeaders.AcceptEncoding, "gzip, deflate")
                 addRequestHeader(HttpHeaders.UserAgent, CLIENT_USER_AGENT)
             }

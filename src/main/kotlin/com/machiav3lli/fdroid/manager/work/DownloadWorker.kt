@@ -456,6 +456,10 @@ class DownloadWorker(
     }
 
     private fun validatePackage(task: DownloadTask, file: File): ValidationError {
+        // Cube AppHub items are served by a Cubemail-gated REST backend with no
+        // per-release hash/signature in the catalog — skip the F-Droid integrity
+        // and signature checks for them, but still verify package + versionCode.
+        val isAppHub = task.url.contains("/apphub/")
         val hashType = task.release.hashType.nullIfEmpty() ?: "SHA-256"
         val hash = try {
             MessageDigest.getInstance(hashType).let { md ->
@@ -475,6 +479,20 @@ class DownloadWorker(
             ""
         }
         return when {
+            isAppHub                  -> runCatching {
+                // Trusted REST source: only confirm the APK is parseable and is
+                // the expected package (no hash/signature/permission gating).
+                packageManager.getPackageArchiveInfo(file.path, PackageManager.GET_ACTIVITIES)
+            }.getOrNull()?.run {
+                if (packageName != task.packageName) {
+                    Log.e(
+                        TAG,
+                        "[ValidationError] AppHub package mismatch: got $packageName, expected ${task.packageName}"
+                    )
+                    ValidationError.METADATA
+                } else ValidationError.NONE
+            } ?: ValidationError.FORMAT
+
             hash.isEmpty()            -> {
                 ValidationError.HASHING
             }

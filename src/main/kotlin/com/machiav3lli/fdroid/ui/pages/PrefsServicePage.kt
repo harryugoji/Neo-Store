@@ -79,6 +79,9 @@ fun PrefsServicePage() {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
+            CubemailAccountCard()
+        }
+        item {
             PreferenceGroup(
                 heading = stringResource(id = R.string.prefs_sync),
                 keys = syncPrefs,
